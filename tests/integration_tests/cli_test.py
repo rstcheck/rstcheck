@@ -10,7 +10,7 @@ import sys
 import pytest
 import typer
 import typer.testing
-from rstcheck_core import _extras
+from rstcheck_core import _extras, checker, config
 
 from tests.conftest import EXAMPLES_DIR, TESTING_DIR
 from tests.integration_tests.conftest import ERROR_CODE_REGEX
@@ -116,6 +116,10 @@ class TestInput:
     ) -> None:
         """Test all files in ``testing/examples/bad`` have errors."""
         result = cli_runner.invoke(cli_app, [str(test_file)])
+        if sys.platform == "win32" and test_file.name == "bash.rst" and result.exit_code == 0:
+            # Keep the CLI assertions unless rstcheck-core itself misses the Bash error.
+            if not checker.check_file(test_file, config.RstcheckConfig()):
+                pytest.xfail("rstcheck-core can miss Bash syntax errors on Windows (#107)")
 
         assert result.exit_code != 0
         assert ERROR_CODE_REGEX.search(result.output) is not None
