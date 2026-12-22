@@ -214,7 +214,7 @@ With bad syntax in the reStructuredText document itself:
     :alt: GitHub - Last Commit
 
 .. |gh_stars| image:: https://img.shields.io/github/stars/rstcheck/rstcheck.svg?style=flat-square&logo=github
-    :target: https://github.com/rstcheck/rstcheck/stargazers
+    :target: https://github.com/rstcheck/rstcheck/
     :alt: Github - Stars
 
 .. |gh_forks| image:: https://img.shields.io/github/forks/rstcheck/rstcheck.svg?style=flat-square&logo=github
@@ -226,5 +226,5 @@ With bad syntax in the reStructuredText document itself:
     :alt: Github - Contributors
 
 .. |gh_watchers| image:: https://img.shields.io/github/watchers/rstcheck/rstcheck.svg?style=flat-square&logo=github
-    :target: https://github.com/rstcheck/rstcheck/watchers/
+    :target: https://github.com/rstcheck/rstcheck/
     :alt: Github - Watchers
