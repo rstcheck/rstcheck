@@ -25,7 +25,7 @@ NOTE: please use them in this order.
 
 ### Bugfixes
 
-- gracefully exit on invalid log level ([#256](https://github.com/rstcheck/rstcheck/pull/256))
+- gracefully exit on invalid log level (#256)
 
 ## [v6.3.0 (2026-07-28)](https://github.com/rstcheck/rstcheck/releases/v6.3.0)
 
