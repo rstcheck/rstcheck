@@ -10,7 +10,7 @@ import sys
 import pytest
 import typer
 import typer.testing
-from rstcheck_core import _extras
+from rstcheck_core import _extras, checker, config
 
 from tests.conftest import EXAMPLES_DIR, TESTING_DIR
 from tests.integration_tests.conftest import ERROR_CODE_REGEX
@@ -79,9 +79,6 @@ class TestInput:
     """Test file input with good and bad files and piping."""
 
     @staticmethod
-    @pytest.mark.xfail(
-        sys.platform == "win32", reason="Unknown Windows specific wrong result", strict=True
-    )
     @pytest.mark.parametrize("test_file", list(TESTING_DIR.glob("examples/good/*.rst")))
     def test_all_good_examples(
         test_file: pathlib.Path,
@@ -89,7 +86,7 @@ class TestInput:
         cli_runner: typer.testing.CliRunner,
     ) -> None:
         """Test all files in ``testing/examples/good`` are errorless."""
-        result = cli_runner.invoke(cli_app, str(test_file))
+        result = cli_runner.invoke(cli_app, [str(test_file)])
 
         assert result.exit_code == 0
         assert "Success! No issues detected." in result.stdout
@@ -111,9 +108,6 @@ class TestInput:
         assert "Success! No issues detected." in result.stdout
 
     @staticmethod
-    @pytest.mark.xfail(
-        sys.platform == "win32", reason="Unknown Windows specific wrong result", strict=True
-    )
     @pytest.mark.parametrize("test_file", list(TESTING_DIR.glob("examples/bad/*.rst")))
     def test_all_bad_examples(
         test_file: pathlib.Path,
@@ -121,7 +115,11 @@ class TestInput:
         cli_runner: typer.testing.CliRunner,
     ) -> None:
         """Test all files in ``testing/examples/bad`` have errors."""
-        result = cli_runner.invoke(cli_app, str(test_file))
+        result = cli_runner.invoke(cli_app, [str(test_file)])
+        if sys.platform == "win32" and test_file.name == "bash.rst" and result.exit_code == 0:
+            # Keep the CLI assertions unless rstcheck-core itself misses the Bash error.
+            if not checker.check_file(test_file, config.RstcheckConfig()):
+                pytest.xfail("rstcheck-core can miss Bash syntax errors on Windows (#107)")
 
         assert result.exit_code != 0
         assert ERROR_CODE_REGEX.search(result.output) is not None
@@ -280,16 +278,13 @@ class TestWithoutConfigFile:
     """Test without config file in dir tree."""
 
     @staticmethod
-    @pytest.mark.xfail(
-        sys.platform == "win32", reason="Unknown Windows specific wrong result", strict=True
-    )
     def test_error_without_config_file(
         cli_app: typer.Typer, cli_runner: typer.testing.CliRunner
     ) -> None:
         """Test bad example without set config file and implicit config file shows errors."""
         test_file = EXAMPLES_DIR / "without_configuration" / "bad.rst"
 
-        result = cli_runner.invoke(cli_app, str(test_file))
+        result = cli_runner.invoke(cli_app, [str(test_file)])
 
         assert result.exit_code != 0
         assert len(ERROR_CODE_REGEX.findall(result.output)) == 6
@@ -365,31 +360,25 @@ class TestWithConfigFile:
         assert len(ERROR_CODE_REGEX.findall(result.output)) == 2
 
     @staticmethod
-    @pytest.mark.xfail(
-        sys.platform == "win32", reason="Unknown Windows specific wrong result", strict=True
-    )
     def test_bad_file_1_with_implicit_config_no_errors(
         cli_app: typer.Typer, cli_runner: typer.testing.CliRunner
     ) -> None:
         """Test bad file ``bad.rst`` with implicit config file is ok."""
         test_file = EXAMPLES_DIR / "with_configuration" / "bad.rst"
 
-        result = cli_runner.invoke(cli_app, str(test_file))
+        result = cli_runner.invoke(cli_app, [str(test_file)])
 
         assert result.exit_code == 0
         assert "Success! No issues detected." in result.stdout
 
     @staticmethod
-    @pytest.mark.xfail(
-        sys.platform == "win32", reason="Unknown Windows specific wrong result", strict=True
-    )
     def test_bad_file_2_with_implicit_config_some_errors(
         cli_app: typer.Typer, cli_runner: typer.testing.CliRunner
     ) -> None:
         """Test bad file ``bad_rst.rst`` with implicit config file partially ok."""
         test_file = EXAMPLES_DIR / "with_configuration" / "bad_rst.rst"
 
-        result = cli_runner.invoke(cli_app, str(test_file))
+        result = cli_runner.invoke(cli_app, [str(test_file)])
 
         assert result.exit_code != 0
         assert len(ERROR_CODE_REGEX.findall(result.output)) == 1
@@ -465,16 +454,13 @@ class TestCustomDirectivesAndRoles:
     """Test custom directives and roles."""
 
     @staticmethod
-    @pytest.mark.xfail(
-        sys.platform == "win32", reason="Unknown Windows specific wrong result", strict=True
-    )
     def test_custom_directive_and_role(
         cli_app: typer.Typer, cli_runner: typer.testing.CliRunner
     ) -> None:
         """Test file with custom directive and role."""
         test_file = EXAMPLES_DIR / "custom" / "custom_directive_and_role.rst"
 
-        result = cli_runner.invoke(cli_app, str(test_file))
+        result = cli_runner.invoke(cli_app, [str(test_file)])
 
         assert result.exit_code != 0
         assert len(ERROR_CODE_REGEX.findall(result.output)) == 4
@@ -525,15 +511,13 @@ class TestSphinx:
         """Test sphinx example errors without sphinx."""
         test_file = EXAMPLES_DIR / "sphinx" / "good.rst"
 
-        result = cli_runner.invoke(cli_app, str(test_file))
+        result = cli_runner.invoke(cli_app, [str(test_file)])
 
         assert result.exit_code != 0
         assert "Error! Issues detected." in result.output
+        assert ERROR_CODE_REGEX.search(result.output) is not None
 
     @staticmethod
-    @pytest.mark.xfail(
-        sys.platform == "win32", reason="Unknown Windows specific wrong result", strict=True
-    )
     @pytest.mark.skipif(not _extras.SPHINX_INSTALLED, reason="Depends on sphinx extra.")
     def test_sphinx_role_exits_zero_with_sphinx(
         cli_app: typer.Typer, cli_runner: typer.testing.CliRunner
@@ -541,7 +525,7 @@ class TestSphinx:
         """Test sphinx example does not error with sphinx."""
         test_file = EXAMPLES_DIR / "sphinx" / "good.rst"
 
-        result = cli_runner.invoke(cli_app, str(test_file))
+        result = cli_runner.invoke(cli_app, [str(test_file)])
 
         assert result.exit_code == 0
         assert "Success! No issues detected." in result.stdout
@@ -551,16 +535,13 @@ class TestInlineIgnoreComments:
     """Test inline config comments to ignore things."""
 
     @staticmethod
-    @pytest.mark.xfail(
-        sys.platform == "win32", reason="Unknown Windows specific wrong result", strict=True
-    )
     def test_bad_example_has_issues(
         cli_app: typer.Typer, cli_runner: typer.testing.CliRunner
     ) -> None:
         """Test all issues are found on bad example."""
         test_file = EXAMPLES_DIR / "inline_config" / "without_inline_ignore.rst"
 
-        result = cli_runner.invoke(cli_app, str(test_file))
+        result = cli_runner.invoke(cli_app, [str(test_file)])
 
         assert result.exit_code != 0
         assert "custom-directive" in result.output
@@ -569,16 +550,13 @@ class TestInlineIgnoreComments:
         assert "unmatched-substitution" in result.output
 
     @staticmethod
-    @pytest.mark.xfail(
-        sys.platform == "win32", reason="Unknown Windows specific wrong result", strict=True
-    )
     def test_bad_example_has_no_issues_with_inline_ignores(
         cli_app: typer.Typer, cli_runner: typer.testing.CliRunner
     ) -> None:
         """Test no issues are found on bad example with ignore comments."""
         test_file = EXAMPLES_DIR / "inline_config" / "with_inline_ignore.rst"
 
-        result = cli_runner.invoke(cli_app, str(test_file))
+        result = cli_runner.invoke(cli_app, [str(test_file)])
 
         assert result.exit_code == 0
         assert "Success! No issues detected." in result.stdout
@@ -588,9 +566,6 @@ class TestInlineFlowControlComments:
     """Test inline flow control comments to e.g. skip things."""
 
     @staticmethod
-    @pytest.mark.xfail(
-        sys.platform == "win32", reason="Unknown Windows specific wrong result", strict=True
-    )
     @pytest.mark.skipif(sys.version_info < (3, 10), reason="Requires python3.10 or higher")
     def test_bad_example_has_only_one_issue(
         cli_app: typer.Typer, cli_runner: typer.testing.CliRunner
@@ -601,15 +576,12 @@ class TestInlineFlowControlComments:
         """
         test_file = EXAMPLES_DIR / "inline_config" / "with_inline_skip_code_block.rst"
 
-        result = cli_runner.invoke(cli_app, str(test_file))
+        result = cli_runner.invoke(cli_app, [str(test_file)])
 
         assert result.exit_code != 0
         assert len(re.findall(r"'\(' was never closed", result.output)) == 1
 
     @staticmethod
-    @pytest.mark.xfail(
-        sys.platform == "win32", reason="Unknown Windows specific wrong result", strict=True
-    )
     @pytest.mark.skipif(sys.version_info < (3, 10), reason="Requires python3.10 or higher")
     def test_nested_bad_example_has_only_one_issue(
         cli_app: typer.Typer, cli_runner: typer.testing.CliRunner
@@ -620,7 +592,7 @@ class TestInlineFlowControlComments:
         """
         test_file = EXAMPLES_DIR / "inline_config" / "with_nested_inline_skip_code_block.rst"
 
-        result = cli_runner.invoke(cli_app, str(test_file))
+        result = cli_runner.invoke(cli_app, [str(test_file)])
 
         assert result.exit_code != 0
         assert len(re.findall(r"'\(' was never closed", result.output)) == 1
