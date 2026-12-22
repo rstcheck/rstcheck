@@ -46,15 +46,15 @@
 
 
 .. |gha_tests| image:: https://img.shields.io/github/actions/workflow/status/rstcheck/rstcheck/test.yml?branch=main&style=flat-square&logo=github&label=Test%20code
-    :target: https://github.com/rstcheck/rstcheck/actions/workflows/test.yaml
+    :target: https://github.com/rstcheck/rstcheck/actions/workflows/test.yml
     :alt: Test status
 
 .. |gha_docu| image:: https://img.shields.io/github/actions/workflow/status/rstcheck/rstcheck/documentation.yml?branch=main&style=flat-square&logo=github&label=Test%20documentation
-    :target: https://github.com/rstcheck/rstcheck/actions/workflows/documentation.yaml
+    :target: https://github.com/rstcheck/rstcheck/actions/workflows/documentation.yml
     :alt: Documentation status
 
 .. |gha_qa| image:: https://img.shields.io/github/actions/workflow/status/rstcheck/rstcheck/qa.yml?branch=main&style=flat-square&logo=github&label=QA
-    :target: https://github.com/rstcheck/rstcheck/actions/workflows/qa.yaml
+    :target: https://github.com/rstcheck/rstcheck/actions/workflows/qa.yml
     :alt: QA status
 
 
@@ -93,7 +93,7 @@
     :alt: GitHub - Last Commit
 
 .. |gh_stars| image:: https://img.shields.io/github/stars/rstcheck/rstcheck.svg?style=flat-square&logo=github
-    :target: https://github.com/rstcheck/rstcheck/stargazers
+    :target: https://github.com/rstcheck/rstcheck/
     :alt: Github - Stars
 
 .. |gh_forks| image:: https://img.shields.io/github/forks/rstcheck/rstcheck.svg?style=flat-square&logo=github
@@ -105,5 +105,5 @@
     :alt: Github - Contributors
 
 .. |gh_watchers| image:: https://img.shields.io/github/watchers/rstcheck/rstcheck.svg?style=flat-square&logo=github
-    :target: https://github.com/rstcheck/rstcheck/watchers/
+    :target: https://github.com/rstcheck/rstcheck/
     :alt: Github - Watchers
