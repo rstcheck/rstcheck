@@ -47,7 +47,7 @@ To use ``rstcheck`` in a Git pre-commit hook with optional features:
 2. Add to ``.pre-commit-config.yaml``::
 
      - repo: https://github.com/rstcheck/rstcheck
-       rev: main # should be replaced with the current verison
+       rev: main # should be replaced with the current version
        hooks:
          - id: rstcheck
            additional_dependencies: ['rstcheck[sphinx,toml]']
